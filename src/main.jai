@@ -75,7 +75,9 @@ main :: () {
         last_inhibited = inhibited;
 
         wake := idle_tick(now);
-        if children.count > 0 || queue.count > 0 wake = min(wake, now + 1.0); // a missed SIGCHLD
+        if children.count > 0 || queue.count > 0 || sleep_children.count > 0 || sleep_queue.count > 0 {
+            wake = min(wake, now + 1.0); // a missed SIGCHLD
+        }
 
         fds: [..] pollfd;
         fds.allocator = temporary_allocator;
