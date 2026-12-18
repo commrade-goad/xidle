@@ -12,8 +12,9 @@ Options:
                         quoted like in a shell, '#' starts a comment. Without any events
                         at all, ~/.config/xidle/config is read if it exists.
   -d, --debug           Log what happens, on stderr
-  -w, --wait            Wait for each command to finish before running the next one
-                        (and, for before-sleep, before letting the machine sleep)
+  -w, --wait            Wait for each command to finish before running the next one;
+                        before-sleep commands use a separate queue and can run
+                        while a timeout command is still running
   -I, --no-inhibitors   Do not offer org.freedesktop.ScreenSaver and PowerManagement:
                         programs asking to keep the screen on are not noticed
 

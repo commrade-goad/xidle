@@ -85,7 +85,7 @@ logind_signal :: (bus: *Dbus_Bus, message: *DBusMessage) {
         going := dbus_iter_bool(*iter);
         if going {
             xlog("going to sleep");
-            run_commands(before_sleep_commands, logind_release_sleep_lock);
+            run_commands(before_sleep_commands, logind_release_sleep_lock, true);
             if !before_sleep_commands.count logind_release_sleep_lock();
         } else {
             xlog("woke up");

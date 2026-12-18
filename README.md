@@ -16,7 +16,7 @@ __Currently its depend's on systemd message, feel free to change that to more un
 Build: `jaic first.jai - opt` (needs libdbus-1-dev, libxss-dev, libx11-dev).
 
 ## Options
-`-h` `-v` `-C <file>` `-d` (debug log) `-w` (wait for commands) `-I` (no D-Bus inhibitor service)
+`-h` `-v` `-C <file>` `-d` (debug log) `-w` (wait for commands; before-sleep commands use a separate queue) `-I` (no D-Bus inhibitor service)
 
 ## Events
 - `timeout <s> <cmd> [resume <cmd>]` idle time comes from XScreenSaverQueryInfo; nothing is polled while waiting
