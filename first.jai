@@ -17,12 +17,17 @@ operator == :: (a: string, b: string) -> bool {
     set_build_options(options);
     run := false;
     optimize := false;
+    wayland := false;
 
     for cmdline {
         if it == "run" {
             run = true;
         } else if it == "opt" {
             optimize = true;
+        } else if it == "wayland" {
+            wayland = true;
+        } else if it == "x11" {
+            wayland = false;
         }
     }
 
@@ -39,6 +44,7 @@ operator == :: (a: string, b: string) -> bool {
     }
     set_build_options(target_options, w);
 
+    add_build_string(tprint("USE_WAYLAND :: %;\n", ifx wayland then "true" else "false"), w);
     add_build_file("src/main.jai", w);
     set_build_options_dc(.{ do_output = false });
 
@@ -65,4 +71,3 @@ operator == :: (a: string, b: string) -> bool {
 
     compiler_end_intercept(w);
 }
-

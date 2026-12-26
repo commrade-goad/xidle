@@ -3,9 +3,12 @@
 #import "File";
 #import "File_Utilities";
 #import "Math";
-#import "X11";
 #import "POSIX";
 #import "Process";
+
+#if !USE_WAYLAND {
+    #import "X11";
+}
 
 host_context: #Context;
 
@@ -14,7 +17,11 @@ host_context: #Context;
 #load "run.jai";
 #load "inhibit.jai";
 #load "logind.jai";
-#load "idle.jai";
+#if USE_WAYLAND {
+    #load "idle_wayland.jai";
+} else {
+    #load "idle.jai";
+}
 
 wake_read, wake_write: s32 = -1;
 got_usr1, got_usr2, got_quit: bool;
@@ -82,18 +89,16 @@ main :: () {
         fds: [..] pollfd;
         fds.allocator = temporary_allocator;
         array_add(*fds, .{fd = wake_read, events = POLLIN});
-        array_add(*fds, .{fd = XConnectionNumber(display), events = POLLIN});
+        idle_fd_index, poll_now := idle_prepare_poll(*fds);
         dbus_collect_fds(*fds);
-        poll(fds.data, cast(u64) fds.count, cast(s32) (fmax(wake - seconds_since_init(), 0.0) * 1000) + 1);
+        timeout_ms: s32 = ifx poll_now then 0 else cast(s32) (fmax(wake - seconds_since_init(), 0.0) * 1000) + 1;
+        poll(fds.data, cast(u64) fds.count, timeout_ms);
 
         if fds[0].revents & POLLIN {
             drain: [64] u8;
             while read(wake_read, drain.data, 64) > 0 {}
         }
-        while XPending(display) { // nothing is selected; this is how a lost connection shows up
-            event: XEvent;
-            XNextEvent(display, *event);
-        }
+        idle_finish_poll(fds, idle_fd_index);
         reset_temporary_storage();
     }
 

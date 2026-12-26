@@ -123,6 +123,19 @@ idle_tick :: (now: float64) -> float64 {
     return wake;
 }
 
+idle_prepare_poll :: (fds: *[..] pollfd) -> int, bool {
+    index := fds.count;
+    array_add(fds, .{fd = XConnectionNumber(display), events = POLLIN});
+    return index, false;
+}
+
+idle_finish_poll :: (fds: [] pollfd, fd_index: int) {
+    while XPending(display) { // nothing is selected; this is how a lost connection shows up
+        event: XEvent;
+        XNextEvent(display, *event);
+    }
+}
+
 idle_shutdown :: () {
     if hint_set logind_set_idle_hint(false);
     logind_release_sleep_lock();
